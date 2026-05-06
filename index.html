@@ -1,0 +1,2013 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EnBref - Simplifie tes textes</title>
+  <meta name="description" content="EnBref transforme un texte compliqué en explication simple, courte et claire.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08080d;
+      --panel: #12131d;
+      --panel-2: #191a27;
+      --text: #fbfbff;
+      --muted: #a4a6b8;
+      --line: rgba(255, 255, 255, .12);
+      --pink: #ff2d75;
+      --cyan: #25f4ee;
+      --lime: #c8ff3d;
+      --violet: #8f5cff;
+      --shadow: 0 28px 80px rgba(0, 0, 0, .42);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 16% 8%, rgba(255, 45, 117, .22), transparent 30%),
+        radial-gradient(circle at 84% 12%, rgba(37, 244, 238, .2), transparent 26%),
+        linear-gradient(145deg, #08080d 0%, #111225 52%, #07070b 100%);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body::selection {
+      background: rgba(37, 244, 238, .28);
+    }
+
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 8, 13, .72);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 72px;
+      gap: 18px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 28px;
+      font-weight: 950;
+      letter-spacing: 0;
+    }
+
+    .logo {
+      width: 54px;
+      height: 54px;
+      filter: drop-shadow(0 0 14px rgba(37, 244, 238, .42)) drop-shadow(0 0 16px rgba(255, 45, 117, .34));
+      flex: 0 0 auto;
+    }
+
+    .brand-word {
+      background: linear-gradient(90deg, var(--cyan), #8f7cff 46%, var(--pink));
+      background-clip: text;
+      color: transparent;
+      font-style: italic;
+      text-shadow: 0 0 24px rgba(255, 45, 117, .2);
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .nav-links a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .plus-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      min-height: 40px;
+      border: 1px solid rgba(200, 255, 61, .34);
+      border-radius: 999px;
+      background: rgba(200, 255, 61, .12);
+      color: var(--lime);
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 950;
+      text-decoration: none;
+      box-shadow: 0 0 26px rgba(200, 255, 61, .12);
+      white-space: nowrap;
+    }
+
+    .plus-pill .enbref-plus {
+      font-size: 13px;
+    }
+
+    .plus-pill-price {
+      color: var(--lime);
+      font-size: 13px;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .app {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
+      gap: 28px;
+      align-items: stretch;
+      min-height: calc(100vh - 72px);
+      padding: 20px 0 44px;
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 20px auto auto 46%;
+      width: min(380px, 46vw);
+      aspect-ratio: 1;
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 36px;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 18px),
+        linear-gradient(135deg, rgba(255, 45, 117, .14), rgba(37, 244, 238, .1));
+      transform: rotate(8deg);
+      pointer-events: none;
+    }
+
+    .workspace,
+    .result-card,
+    .phone-card {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(18, 19, 29, .78);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+      overflow: hidden;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-rows: auto minmax(260px, 1fr) auto;
+      min-height: 660px;
+    }
+
+    .workspace-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 22px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .title-block h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: clamp(34px, 5.8vw, 64px);
+      line-height: .92;
+      letter-spacing: 0;
+    }
+
+    .title-block p {
+      max-width: 560px;
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: clamp(15px, 1.6vw, 17px);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid rgba(37, 244, 238, .38);
+      border-radius: 999px;
+      background: rgba(37, 244, 238, .1);
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .live-pill::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 16px var(--lime);
+    }
+
+    .live-pill.local {
+      border-color: rgba(255, 255, 255, .16);
+      background: rgba(255, 255, 255, .06);
+      color: var(--muted);
+    }
+
+    .live-pill.local::before {
+      background: var(--pink);
+      box-shadow: 0 0 16px rgba(255, 45, 117, .7);
+    }
+
+    .editor {
+      position: relative;
+      display: grid;
+      padding: 6px 22px 18px;
+    }
+
+    .editor-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      position: absolute;
+      top: 17px;
+      left: 36px;
+      right: 36px;
+      z-index: 2;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      min-height: 0;
+      line-height: 1;
+      transform: none;
+    }
+
+    #usageInfo {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 6px;
+      min-height: 18px;
+      border: 1px solid rgba(255, 255, 255, .28);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .055);
+      color: rgba(255, 255, 255, .78);
+      line-height: 1;
+      white-space: nowrap;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04);
+    }
+
+    .editor-meta label {
+      display: none;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      line-height: 1;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 330px;
+      resize: vertical;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 16px;
+      background: rgba(7, 8, 14, .78);
+      color: var(--text);
+      padding: 34px 18px 18px;
+      outline: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .02);
+    }
+
+    textarea:focus {
+      border-color: rgba(37, 244, 238, .56);
+      box-shadow: 0 0 0 4px rgba(37, 244, 238, .12);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .inline-plan {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      margin: 0 22px 22px;
+      padding: 16px;
+      border: 1px solid rgba(200, 255, 61, .25);
+      border-radius: 16px;
+      background:
+        linear-gradient(135deg, rgba(200, 255, 61, .13), rgba(37, 244, 238, .09)),
+        rgba(255, 255, 255, .05);
+    }
+
+    .inline-plan strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #fff;
+      font-size: 16px;
+    }
+
+    .enbref-plus {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: inherit;
+      font-weight: 950;
+      letter-spacing: 0;
+      line-height: 1;
+      vertical-align: middle;
+    }
+
+    .enbref-plus__logo {
+      flex: 0 0 auto;
+      filter: drop-shadow(0 0 10px rgba(37, 244, 238, .34)) drop-shadow(0 0 10px rgba(255, 45, 117, .24));
+    }
+
+    .enbref-plus .brand-word {
+      background-clip: text;
+      color: transparent;
+    }
+
+    .enbref-plus__logo {
+      width: 1.9em;
+      height: 1.9em;
+    }
+
+    .enbref-plus--compact {
+      gap: 4px;
+    }
+
+    .enbref-plus--compact .enbref-plus__logo {
+      width: 1.55em;
+      height: 1.55em;
+    }
+
+    .enbref-plus .brand-word:last-child {
+      display: inline-block;
+      font-size: 1.18em;
+      line-height: .88;
+      margin-left: -2px;
+      transform: translateY(-.04em);
+    }
+
+    .enbref-plus--compact .brand-word {
+      font-size: 1em;
+    }
+
+    .inline-plan span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .inline-price {
+      color: var(--lime);
+      font-size: 22px;
+      font-weight: 1000;
+      white-space: nowrap;
+    }
+
+    .mode-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .05);
+      color: var(--muted);
+      padding: 0 13px;
+      font-size: 13px;
+      font-weight: 800;
+      transition: border-color .18s ease, color .18s ease, background .18s ease;
+    }
+
+    .chip.active {
+      border-color: rgba(255, 45, 117, .54);
+      background: rgba(255, 45, 117, .16);
+      color: #fff;
+    }
+
+    .main-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      border: 1px solid rgba(37, 244, 238, .24);
+      border-radius: 14px;
+      background:
+        linear-gradient(135deg, var(--pink), #8f7cff 38%, var(--cyan));
+      color: #fff;
+      padding: 0 26px;
+      font-size: 18px;
+      font-weight: 1000;
+      box-shadow: 0 18px 38px rgba(255, 45, 117, .22), 0 12px 30px rgba(37, 244, 238, .14);
+      transition: transform .18s ease, filter .18s ease;
+      white-space: nowrap;
+    }
+
+    .main-btn .brand-word {
+      background: linear-gradient(90deg, #e6fffe, var(--cyan) 38%, #8f7cff 68%, var(--pink));
+      background-clip: text;
+      color: transparent;
+      font-style: italic;
+      text-shadow: 0 0 18px rgba(37, 244, 238, .22);
+    }
+
+    .main-btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      filter: saturate(1.14);
+    }
+
+    .side {
+      display: grid;
+      align-content: start;
+      justify-items: start;
+      gap: 8px;
+    }
+
+    .result-card {
+      min-height: 420px;
+      padding: 22px;
+    }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .score {
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: rgba(200, 255, 61, .13);
+      color: var(--lime);
+      font-size: 24px;
+      font-weight: 1000;
+    }
+
+    .result-card h2,
+    .phone-card h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .output {
+      display: grid;
+      gap: 16px;
+    }
+
+    .summary {
+      margin: 0;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .06);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 850;
+    }
+
+    .bullets {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .bullets li {
+      display: flex;
+      gap: 10px;
+      color: var(--muted);
+    }
+
+    .bullets li::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      margin-top: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px rgba(37, 244, 238, .8);
+      flex: 0 0 auto;
+    }
+
+    .copy-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .ghost-btn {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .06);
+      color: #fff;
+      padding: 0 14px;
+      font-weight: 850;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 260px;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed rgba(255, 255, 255, .14);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .api-warning {
+      padding: 14px;
+      border: 1px solid rgba(255, 45, 117, .38);
+      border-radius: 14px;
+      background: rgba(255, 45, 117, .1);
+      color: #ffd8e5;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .plan-card {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 14px 16px 15px;
+      width: 100%;
+      max-width: none;
+      border: 1px solid rgba(200, 255, 61, .25);
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(200, 255, 61, .11), rgba(37, 244, 238, .08)),
+        rgba(18, 19, 29, .78);
+      justify-self: start;
+    }
+
+    .plan-card h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .plan-price {
+      margin: 10px 0 8px;
+      color: var(--lime);
+      font-size: 34px;
+      font-weight: 1000;
+      line-height: 1;
+    }
+
+    .plan-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.35;
+      max-width: 100%;
+    }
+
+    .plan-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .plan-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .05);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .plan-action.primary {
+      border-color: rgba(37, 244, 238, .34);
+      background: linear-gradient(135deg, rgba(37, 244, 238, .16), rgba(255, 45, 117, .16));
+    }
+
+    .phone-card {
+      padding: 22px;
+      background:
+        linear-gradient(180deg, rgba(255, 45, 117, .1), rgba(37, 244, 238, .08)),
+        rgba(18, 19, 29, .78);
+    }
+
+    .value-strip {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 22px auto 0;
+    }
+
+    .value-strip .feed-card {
+      min-height: 112px;
+    }
+
+    .mock-feed {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .feed-card {
+      min-height: 92px;
+      border-radius: 16px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .04));
+      border: 1px solid rgba(255, 255, 255, .1);
+      padding: 14px;
+    }
+
+    .feed-card strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .feed-card span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .meter {
+      height: 9px;
+      margin-top: 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .1);
+      overflow: hidden;
+    }
+
+    .meter span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--pink), var(--lime));
+    }
+
+    .meter span.strong {
+      width: 100%;
+    }
+
+    .meter span.fast {
+      width: 100%;
+    }
+
+    .meter span.calm {
+      width: 100%;
+    }
+
+    .vibe-note {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .site-footer {
+      margin: 28px 0 40px;
+      padding: 18px 0 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .footer-block h2 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .footer-block p,
+    .footer-block a {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .footer-block a {
+      display: inline-block;
+      text-decoration: none;
+    }
+
+    .footer-links {
+      display: grid;
+      gap: 8px;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, .08);
+      font-size: 12px;
+      color: rgba(164, 166, 184, .9);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 50;
+      translate: -50% 16px;
+      opacity: 0;
+      pointer-events: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(8, 8, 13, .9);
+      color: #fff;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      transition: opacity .18s ease, translate .18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      translate: -50% 0;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(3, 4, 8, .72);
+      backdrop-filter: blur(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: min(560px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(24, 25, 37, .98), rgba(12, 13, 20, .98));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .modal-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .icon-btn {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .05);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 18px 20px 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .modal-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .05);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .tab.active {
+      border-color: rgba(37, 244, 238, .38);
+      background: rgba(37, 244, 238, .12);
+      color: #fff;
+    }
+
+    .modal-panel {
+      display: none;
+      gap: 12px;
+    }
+
+    .modal-panel.active {
+      display: grid;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      display: block;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 850;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 12px;
+      background: rgba(7, 8, 14, .84);
+      color: #fff;
+      padding: 0 14px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: rgba(37, 244, 238, .56);
+      box-shadow: 0 0 0 4px rgba(37, 244, 238, .12);
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-top: 2px;
+    }
+
+    .modal-submit {
+      min-height: 42px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 14px;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      color: #06070b;
+      font-weight: 950;
+    }
+
+    @media (max-width: 980px) {
+      .value-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .workspace {
+        min-height: auto;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: min(100% - 24px, 1180px);
+      }
+
+      .workspace-head,
+      .controls,
+      .inline-plan {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .inline-plan {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .brand {
+        font-size: 22px;
+      }
+
+      .logo {
+        width: 46px;
+        height: 46px;
+      }
+
+      .title-block h1 {
+        font-size: 48px;
+      }
+
+      .mode-group {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .chip,
+      .main-btn,
+      .ghost-btn {
+        width: 100%;
+      }
+
+      .copy-row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="shell nav" aria-label="Navigation principale">
+      <a class="brand" href="#">
+        <svg class="logo" viewBox="0 0 72 72" role="img" aria-label="Logo EnBref">
+          <defs>
+            <linearGradient id="logoGradient" x1="8" y1="64" x2="64" y2="8" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#25f4ee"/>
+              <stop offset=".52" stop-color="#8f5cff"/>
+              <stop offset="1" stop-color="#ff2d75"/>
+            </linearGradient>
+          </defs>
+          <path d="M15 13h32c6.2 0 10 3.8 10 10v21l-8-6V24c0-2.2-1.5-3.7-3.8-3.7H16.8c-2.3 0-3.8 1.5-3.8 3.8v24.5c0 2.3 1.5 3.8 3.8 3.8h8.3v10.8l11.3-10.8H42" fill="none" stroke="url(#logoGradient)" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 29h22M22 39h16" stroke="url(#logoGradient)" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="48" cy="48" r="15" fill="url(#logoGradient)"/>
+          <path d="M40.8 48.3l5.1 5.2 10.1-11.1" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-word">EnBref</span>
+      </a>
+      <div class="nav-actions">
+        <a class="plus-pill" href="#offre">
+          <span data-enbref-plus="compact"></span>
+          <span class="plus-pill-price">· 7,99 €</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <section class="shell value-strip" aria-label="Ce que tu gagnes">
+    <div class="feed-card">
+      <strong>Temps de lecture réduit</strong>
+      <span>Un long mail devient une phrase claire à comprendre en quelques secondes.</span>
+      <div class="meter" aria-label="Temps de lecture réduit"><span class="fast"></span></div>
+    </div>
+    <div class="feed-card">
+      <strong>Infos utiles conservées</strong>
+      <span>Dates, montants, documents, rendez-vous et conséquences restent visibles.</span>
+      <div class="meter" aria-label="Infos utiles conservées"><span class="strong"></span></div>
+    </div>
+    <div class="feed-card">
+      <strong>Moins de charge mentale</strong>
+      <span>Tu sais quoi retenir sans décoder les phrases administratives.</span>
+      <div class="meter" aria-label="Charge mentale réduite"><span class="calm"></span></div>
+    </div>
+  </section>
+
+  <main class="shell app" id="app">
+    <section class="workspace" aria-label="Application EnBref">
+      <div class="workspace-head">
+        <div class="title-block">
+          <h1>Balance le texte. EnBref traduit.</h1>
+          <p>Colle un mail ou un pavé : l'app garde l'utile et sort une version claire.</p>
+        </div>
+        <span class="live-pill local" id="aiStatus">mode local</span>
+      </div>
+
+      <div class="editor">
+        <div class="editor-meta">
+          <label for="sourceText">Texte compliqué</label>
+          <span id="usageInfo">3 essais IA gratuits / jour</span>
+        </div>
+        <textarea id="sourceText" spellcheck="true">Bonjour,
+
+Suite à notre précédent échange, nous vous confirmons que votre dossier nécessite encore plusieurs éléments complémentaires avant validation définitive. Merci de nous transmettre, dans les meilleurs délais, le justificatif demandé ainsi qu'une réponse explicite concernant votre disponibilité pour le rendez-vous proposé vendredi à 14h30. Sans retour de votre part, le traitement pourrait être reporté à une date ultérieure.
+
+Cordialement.</textarea>
+      </div>
+
+      <div class="controls">
+        <div class="mode-group" aria-label="Style de simplification">
+          <button class="chip active" data-mode="simple" type="button">Simple</button>
+          <button class="chip" data-mode="tiktok" type="button">TikTok</button>
+          <button class="chip" data-mode="pro" type="button">Pro</button>
+        </div>
+        <button class="main-btn" id="simplifyBtn" type="button"><span class="brand-word">EnBref</span></button>
+      </div>
+      <div class="inline-plan">
+        <div>
+          <strong><span data-enbref-plus="compact"></span> pour ne plus attendre</strong>
+          <span>Usage illimité, textes plus longs et priorité IA après les 3 essais gratuits.</span>
+        </div>
+        <div class="inline-price">7,99 € / mois</div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="plan-card" id="offre">
+        <h2>
+          <span data-enbref-plus="default"></span>
+        </h2>
+        <div class="plan-price" id="planPrice">7,99 € / mois</div>
+        <p>3 simplifications IA gratuites par jour. <span data-enbref-plus="compact"></span> débloque l'usage illimité, les textes plus longs et la priorité.</p>
+        <div class="plan-actions">
+          <button class="plan-action" id="openAccountBtn" type="button">Créer un compte</button>
+          <button class="plan-action primary" id="openPaymentBtn" type="button">Payer l'offre +</button>
+        </div>
+      </section>
+
+      <section class="result-card" id="resultat" aria-live="polite">
+        <div class="result-top">
+          <h2>Version simple</h2>
+          <div class="score" id="score">0</div>
+        </div>
+        <div id="output" class="empty">
+          Appuie sur EnBref pour générer une explication claire.
+        </div>
+      </section>
+
+    </aside>
+  </main>
+
+  <footer class="shell site-footer" aria-label="Informations légales et contact">
+    <div class="footer-grid">
+      <div class="footer-block">
+        <h2>EnBref</h2>
+        <p>Service de simplification de textes et d'abonnement EnBref+ pour un usage illimité, avec paiement sécurisé via Stripe.</p>
+      </div>
+      <div class="footer-block">
+        <h2>Contact</h2>
+        <div class="footer-links">
+          <a href="mailto:contact@enbref.app">contact@enbref.app</a>
+          <a href="mailto:support@enbref.app">support@enbref.app</a>
+        </div>
+      </div>
+      <div class="footer-block" id="legal">
+        <h2>Infos légales</h2>
+        <div class="footer-links">
+          <p>Raison sociale : EnBref [à compléter]</p>
+          <p>Adresse : [à compléter]</p>
+          <p>Mentions légales et politique de confidentialité : [à publier]</p>
+        </div>
+      </div>
+    </div>
+    <p class="footer-note">Stripe demande une présence publique active avec le nom de l’entreprise et une description claire des services. Remplace les champs entre crochets par tes données réelles avant l’activation.</p>
+  </footer>
+
+  <div class="modal-overlay" id="billingModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="billingTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="billingTitle">Créer un compte</h3>
+          <p id="billingSubtitle">Ouvre un compte pour enregistrer tes simplifications et débloquer l'abonnement.</p>
+        </div>
+        <button class="icon-btn" id="closeBillingModal" type="button" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs" role="tablist" aria-label="Choisir une action">
+          <button class="tab active" id="tabAccount" type="button" data-panel="account" role="tab" aria-selected="true">Compte</button>
+          <button class="tab" id="tabPayment" type="button" data-panel="payment" role="tab" aria-selected="false">Paiement</button>
+        </div>
+
+        <form class="modal-panel active" id="accountPanel" data-panel="account">
+          <div class="field">
+            <label for="accountName">Nom</label>
+            <input id="accountName" type="text" autocomplete="name" placeholder="Ton nom">
+          </div>
+          <div class="field">
+            <label for="accountEmail">Email</label>
+            <input id="accountEmail" type="email" autocomplete="email" placeholder="nom@exemple.com">
+          </div>
+          <div class="field">
+            <label for="accountPassword">Mot de passe</label>
+            <input id="accountPassword" type="password" autocomplete="new-password" placeholder="Créer un mot de passe">
+          </div>
+          <div class="modal-footer">
+            <button class="modal-submit" type="submit">Créer le compte</button>
+          </div>
+        </form>
+
+        <form class="modal-panel" id="paymentPanel" data-panel="payment">
+          <div class="field">
+            <label for="paymentEmail">Email de facturation</label>
+            <input id="paymentEmail" type="email" autocomplete="email" placeholder="nom@exemple.com">
+          </div>
+          <p class="modal-note">Tu seras redirigé vers la page de paiement Stripe pour saisir la carte en sécurité.</p>
+          <div class="modal-footer">
+            <button class="modal-submit" type="submit">Payer 7,99 € / mois</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status">Copié.</div>
+
+  <script>
+    const textArea = document.querySelector("#sourceText");
+    const output = document.querySelector("#output");
+    const score = document.querySelector("#score");
+    const simplifyBtn = document.querySelector("#simplifyBtn");
+    const toast = document.querySelector("#toast");
+    const aiStatus = document.querySelector("#aiStatus");
+    const usageInfo = document.querySelector("#usageInfo");
+    const planPrice = document.querySelector("#planPrice");
+    const billingModal = document.querySelector("#billingModal");
+    const billingTitle = document.querySelector("#billingTitle");
+    const billingSubtitle = document.querySelector("#billingSubtitle");
+    const tabAccount = document.querySelector("#tabAccount");
+    const tabPayment = document.querySelector("#tabPayment");
+    const accountPanel = document.querySelector("#accountPanel");
+    const paymentPanel = document.querySelector("#paymentPanel");
+    const openAccountBtn = document.querySelector("#openAccountBtn");
+    const openPaymentBtn = document.querySelector("#openPaymentBtn");
+    const closeBillingModal = document.querySelector("#closeBillingModal");
+    const paymentEmail = document.querySelector("#paymentEmail");
+    const chips = [...document.querySelectorAll(".chip")];
+
+    let mode = "simple";
+    let lastResult = "";
+    let appStatus = {
+      freeLimit: 3,
+      remaining: 3,
+      maxTextLength: 1500,
+      subscriptionPrice: "7,99 € / mois"
+    };
+
+    let enbrefPlusCounter = 0;
+
+    function buildEnBrefPlusMarkup({ compact = false } = {}) {
+      const id = `enbref-plus-gradient-${++enbrefPlusCounter}`;
+      const variantClass = compact ? " enbref-plus--compact" : "";
+      return `
+        <span class="enbref-plus${variantClass}" aria-label="EnBref plus">
+          <svg class="enbref-plus__logo" viewBox="0 0 72 72" role="img" aria-hidden="true">
+            <defs>
+              <linearGradient id="${id}" x1="8" y1="64" x2="64" y2="8" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#25f4ee"/>
+                <stop offset=".52" stop-color="#8f5cff"/>
+                <stop offset="1" stop-color="#ff2d75"/>
+              </linearGradient>
+            </defs>
+            <path d="M15 13h32c6.2 0 10 3.8 10 10v21l-8-6V24c0-2.2-1.5-3.7-3.8-3.7H16.8c-2.3 0-3.8 1.5-3.8 3.8v24.5c0 2.3 1.5 3.8 3.8 3.8h8.3v10.8l11.3-10.8H42" fill="none" stroke="url(#${id})" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22 29h22M22 39h16" stroke="url(#${id})" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="48" cy="48" r="15" fill="url(#${id})"/>
+            <path d="M40.8 48.3l5.1 5.2 10.1-11.1" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-word">EnBref</span>
+          <span class="brand-word">+</span>
+        </span>
+      `;
+    }
+
+    function hydrateEnBrefPlus(root = document) {
+      root.querySelectorAll("[data-enbref-plus]").forEach(node => {
+        const compact = node.getAttribute("data-enbref-plus") === "compact";
+        node.outerHTML = buildEnBrefPlusMarkup({ compact });
+      });
+    }
+
+    hydrateEnBrefPlus();
+
+    function setBillingMode(mode) {
+      const isPayment = mode === "payment";
+      billingTitle.textContent = isPayment ? "Payer l'offre +" : "Créer un compte";
+      billingSubtitle.textContent = isPayment
+        ? "Renseigne tes informations pour activer EnBref+."
+        : "Ouvre un compte pour enregistrer tes simplifications et débloquer l'abonnement.";
+
+      tabAccount.classList.toggle("active", !isPayment);
+      tabPayment.classList.toggle("active", isPayment);
+      tabAccount.setAttribute("aria-selected", String(!isPayment));
+      tabPayment.setAttribute("aria-selected", String(isPayment));
+      accountPanel.classList.toggle("active", !isPayment);
+      paymentPanel.classList.toggle("active", isPayment);
+    }
+
+    function openBillingModal(mode) {
+      setBillingMode(mode);
+      billingModal.classList.add("open");
+      billingModal.setAttribute("aria-hidden", "false");
+      const firstField = billingModal.querySelector(".modal-panel.active input");
+      firstField?.focus();
+    }
+
+    function closeBilling() {
+      billingModal.classList.remove("open");
+      billingModal.setAttribute("aria-hidden", "true");
+    }
+
+    openAccountBtn.addEventListener("click", () => openBillingModal("account"));
+    openPaymentBtn.addEventListener("click", () => openBillingModal("payment"));
+    closeBillingModal.addEventListener("click", closeBilling);
+    billingModal.addEventListener("click", event => {
+      if (event.target === billingModal) closeBilling();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeBilling();
+    });
+
+    [tabAccount, tabPayment].forEach(tab => {
+      tab.addEventListener("click", () => setBillingMode(tab.dataset.panel));
+    });
+
+    accountPanel.addEventListener("submit", event => {
+      event.preventDefault();
+      closeBilling();
+      toast.textContent = "Compte créé.";
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1400);
+    });
+
+    paymentPanel.addEventListener("submit", event => {
+      event.preventDefault();
+      const email = paymentEmail.value.trim();
+
+      openPaymentBtn.disabled = true;
+      openPaymentBtn.textContent = "Ouverture du paiement...";
+
+      fetch("/api/create-checkout-session", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          email
+        })
+      })
+        .then(async response => {
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Impossible de créer la session de paiement.");
+          }
+
+          return data;
+        })
+        .then(data => {
+          window.location.href = data.url;
+        })
+        .catch(error => {
+          toast.textContent = error.message;
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 2200);
+        })
+        .finally(() => {
+          openPaymentBtn.disabled = false;
+          openPaymentBtn.textContent = "Payer l'offre +";
+        });
+    });
+
+    async function handleCheckoutReturn() {
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get("session_id");
+      const checkoutState = params.get("checkout");
+
+      if (checkoutState !== "success" || !sessionId) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/checkout-session?session_id=${encodeURIComponent(sessionId)}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Paiement trouvé, mais impossible de vérifier son statut.");
+        }
+
+        if (data.payment_status === "paid") {
+          toast.textContent = "Paiement confirmé. EnBref+ est activé.";
+        } else {
+          toast.textContent = "Session trouvée, en attente de confirmation.";
+        }
+
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2200);
+      } catch (error) {
+        toast.textContent = error.message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+    }
+
+    const complexWords = [
+      ["afin de", "pour"],
+      ["ainsi que", "et"],
+      ["cependant", "mais"],
+      ["néanmoins", "mais"],
+      ["toutefois", "mais"],
+      ["abasourdie", "très surprise"],
+      ["abasourdi", "très surpris"],
+      ["stupéfaite", "très surprise"],
+      ["stupéfait", "très surpris"],
+      ["consternée", "très déçue"],
+      ["consterné", "très déçu"],
+      ["discernement", "bon jugement"],
+      ["par conséquent", "donc"],
+      ["en conséquence", "donc"],
+      ["vous me voyez dans l'obligation de", "je dois"],
+      ["je me vois dans l'obligation de", "je dois"],
+      ["dans l'obligation de", "obligé de"],
+      ["dans l'obligation d'", "obligé d'"],
+      ["ultérieurement", "plus tard"],
+      ["préalablement", "avant"],
+      ["procéder à", "faire"],
+      ["effectuer", "faire"],
+      ["solliciter", "demander"],
+      ["requérir", "demander"],
+      ["concernant", "sur"],
+      ["relatif à", "sur"],
+      ["dans le cadre de", "pour"],
+      ["à compter de", "à partir de"],
+      ["à ce jour", "aujourd'hui"],
+      ["nous vous informons que", ""],
+      ["nous vous rappelons que", ""],
+      ["nécessite", "a besoin de"],
+      ["éléments complémentaires", "documents en plus"],
+      ["validation définitive", "validation finale"],
+      ["dans les meilleurs délais", "rapidement"],
+      ["transmettre", "envoyer"],
+      ["explicite", "claire"],
+      ["disponibilité", "si tu es dispo"],
+      ["ultérieure", "plus tard"],
+      ["résilier", "annuler"],
+      ["résiliation", "annulation"],
+      ["cordialement", ""],
+      ["précédent échange", "dernier message"]
+    ];
+
+    const fillerPatterns = [
+      /je me permets de vous (?:contacter|écrire|relancer)(?: afin de| pour)?/gi,
+      /suite à (?:notre|votre|mon) (?:précédent )?(?:échange|message|appel),?/gi,
+      /nous revenons vers vous(?: afin de| pour)?/gi,
+      /par la présente,?/gi,
+      /sauf erreur de notre part,?/gi,
+      /merci par avance(?: pour votre retour)?\.?/gi,
+      /bien cordialement\.?/gi,
+      /cordialement\.?/gi
+    ];
+
+    function cleanText(value) {
+      let result = value
+        .replace(/\s+/g, " ")
+        .replace(/bonjour,?/i, "")
+        .replace(/madame, monsieur,?/i, "")
+        .trim();
+
+      fillerPatterns.forEach(pattern => {
+        result = result.replace(pattern, "");
+      });
+
+      return result.replace(/\s+/g, " ").trim();
+    }
+
+    function splitSentences(value) {
+      return value
+        .split(/(?<=[.!?])\s+/)
+        .map(sentence => sentence.trim())
+        .filter(Boolean);
+    }
+
+    function simplifySentence(sentence) {
+      let result = sentence;
+      complexWords.forEach(([from, to]) => {
+        result = result.replace(new RegExp(from, "gi"), to);
+      });
+      return result
+        .replace(/nous vous confirmons que /i, "")
+        .replace(/il conviendrait de /i, "il faut ")
+        .replace(/il est nécessaire de /i, "il faut ")
+        .replace(/vous êtes invité(?:e)? à /i, "tu dois ")
+        .replace(/nous vous prions de bien vouloir /i, "il faut ")
+        .replace(/merci de /i, "Il faut ")
+        .replace(/sans retour de votre part/i, "Si tu ne réponds pas")
+        .replace(/veuillez /i, "il faut ")
+        .replace(/auriez-vous la possibilité de /i, "peux-tu ")
+        .replace(/serait-il possible de /i, "peux-tu ")
+        .replace(/si peu de /i, "un manque de ")
+        .replace(/par un manque de /i, "à cause d'un manque de ")
+        .replace(/vous me voyez obligé d'/i, "je dois ")
+        .replace(/vous me voyez obligé de /i, "je dois ")
+        .replace(/vous me voyez obligée d'/i, "je dois ")
+        .replace(/vous me voyez obligée de /i, "je dois ")
+        .replace(/\bpar suite\b/i, "donc")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    const stopWords = new Set([
+      "avec", "avoir", "bonjour", "cette", "comme", "dans", "des", "deux", "donc", "elle", "elles", "encore",
+      "est", "etre", "fait", "faire", "faut", "ils", "les", "leur", "leurs", "mais", "merci", "mon", "nous",
+      "notre", "nos", "par", "pas", "plus", "pour", "que", "qui", "sans", "ses", "son", "sont", "sur", "tes",
+      "ton", "tous", "tout", "une", "vous", "votre", "vos"
+    ]);
+
+    function analyzeText(text) {
+      const cleaned = cleanText(text);
+      const lower = cleaned.toLowerCase();
+      const keywords = extractKeywords(cleaned);
+      const dates = extractMatches(cleaned, /\b(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|\d{1,2}h\d{0,2})\b/gi);
+      const amounts = extractMatches(cleaned, /\b\d+(?:[,.]\d+)?\s?(?:€|eur|euros|dollars?)\b/gi);
+      const intent = detectIntent(lower);
+
+      return {
+        cleaned,
+        lower,
+        keywords,
+        dates,
+        amounts,
+        intent,
+        hasQuestion: /\?/.test(text)
+      };
+    }
+
+    function extractMatches(text, regex) {
+      return [...new Set((text.match(regex) || []).map(item => item.trim()))].slice(0, 3);
+    }
+
+    function extractKeywords(text) {
+      return [...new Set(
+        text
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, " ")
+          .split(/\s+/)
+          .filter(word => word.length > 3 && !stopWords.has(word))
+      )].slice(0, 5);
+    }
+
+    function detectIntent(lower) {
+      if (/(facture|paiement|payer|règlement|reglement|montant|échéance|echeance)/i.test(lower)) return "payment";
+      if (/(rendez-vous|rdv|disponibilit|créneau|creneau|vendredi|lundi|mardi|mercredi|jeudi|samedi|dimanche)/i.test(lower)) return "appointment";
+      if (/(document|justificatif|pièce|piece|dossier|formulaire|attestation)/i.test(lower)) return "document";
+      if (/(annul|report|décal|decal|indisponible|retard)/i.test(lower)) return "change";
+      if (/(contrat|signature|signer|devis|accord|conditions)/i.test(lower)) return "signature";
+      if (/(urgent|rapidement|délais|delais|avant le|au plus tard)/i.test(lower)) return "urgent";
+      if (/(question|pouvez-vous|peux-tu|possible|confirmer|répondre|repondre)/i.test(lower)) return "answer";
+      return "info";
+    }
+
+    function topicLabel(analysis) {
+      if (analysis.keywords.length >= 2) return analysis.keywords.slice(0, 3).join(", ");
+      if (analysis.keywords.length === 1) return analysis.keywords[0];
+      return "ce sujet";
+    }
+
+    function buildPlainSummary(analysis) {
+      return directSimplification(analysis);
+    }
+
+    function buildTiktokSummary(analysis) {
+      return directSimplification(analysis);
+    }
+
+    function buildProSummary(analysis) {
+      return buildPlainSummary(analysis)
+        .replace("Réponds", "Répondez")
+        .replace("Envoie", "Envoyez")
+        .replace("Vérifie", "Vérifiez")
+        .replace("propose", "proposez")
+        .replace("paie", "payez");
+    }
+
+    function directSimplification(analysis) {
+      const multiInfo = extractUsefulInfo(analysis);
+      if (multiInfo) return multiInfo;
+
+      const coreDecision = extractCoreDecision(analysis.cleaned);
+      if (coreDecision) return coreDecision;
+
+      const coreText = extractCoreText(analysis.cleaned);
+      const compressed = compressMeaning(coreText || analysis.cleaned);
+      return polishSimplification(compressed);
+    }
+
+    function extractUsefulInfo(analysis) {
+      const text = analysis.lower;
+      const infos = [];
+
+      const needsDocument = /\b(justificatif|document|documents|pièce|piece|éléments complémentaires|elements complementaires|formulaire|attestation)\b/i.test(text);
+      const needsAppointmentAnswer = /\b(rendez-vous|rdv|disponibilité|disponibilite|créneau|creneau)\b/i.test(text);
+      const needsAnswer = /\b(réponse|reponse|retour|confirmer|confirmation|explicite)\b/i.test(text);
+      const hasDelayRisk = /\b(sans retour|reporté|reporte|ultérieure|ulterieure|retardé|retarde|bloqué|bloque)\b/i.test(text);
+      const hasPayment = /\b(facture|paiement|payer|règlement|reglement|montant)\b/i.test(text);
+      const hasSignature = /\b(signer|signature|contrat)\b/i.test(text);
+
+      if (needsDocument) {
+        infos.push("envoyer le justificatif demandé");
+      }
+
+      if (needsAppointmentAnswer) {
+        const appointment = analysis.dates.length ? `confirmer le rendez-vous de ${analysis.dates.join(" ")}` : "confirmer le rendez-vous";
+        infos.push(appointment);
+      } else if (needsAnswer) {
+        infos.push("répondre clairement");
+      }
+
+      if (hasPayment) {
+        const amount = analysis.amounts.length ? `payer ${analysis.amounts[0]}` : "payer la facture";
+        infos.push(amount);
+      }
+
+      if (hasSignature && !/\bannul|resili|mettre fin\b/i.test(text)) {
+        infos.push("signer le contrat");
+      }
+
+      if (hasDelayRisk) {
+        infos.push("sinon le dossier sera reporté");
+      }
+
+      const uniqueInfos = [...new Set(infos)];
+
+      if (uniqueInfos.length < 2) {
+        return "";
+      }
+
+      return polishSimplification(`Il faut ${joinFrenchList(uniqueInfos)}`);
+    }
+
+    function joinFrenchList(items) {
+      if (items.length === 1) return items[0];
+      if (items.length === 2) return `${items[0]} et ${items[1]}`;
+      return `${items.slice(0, -1).join(", ")} et ${items.at(-1)}`;
+    }
+
+    function extractCoreText(text) {
+      const simplified = simplifySentence(text);
+      const consequenceSplit = simplified.split(/\b(?:donc|alors|du coup|c'est pourquoi)\b/i);
+      const consequence = consequenceSplit.length > 1 ? consequenceSplit.pop().trim() : "";
+
+      if (consequence && consequence.length > 8) {
+        return consequence;
+      }
+
+      const obligationMatch = simplified.match(/\b(?:je dois|tu dois|vous devez|il faut|merci de|veuillez)\b.+/i);
+      if (obligationMatch) {
+        return obligationMatch[0];
+      }
+
+      const sentences = splitSentences(simplified);
+      return sentences.find(sentence => hasActionVerb(sentence)) || sentences[0] || simplified;
+    }
+
+    function hasActionVerb(value) {
+      return /\b(?:annuler|renvoyer|licencier|refuser|accepter|envoyer|payer|signer|confirmer|répondre|appeler|venir|partir|rembourser|arrêter|changer|reporter|prendre|donner|faire)\b/i.test(value);
+    }
+
+    function compressMeaning(value) {
+      const normalized = value
+        .replace(/\bje dois\s+/i, "je ")
+        .replace(/\btu dois\s+/i, "tu ")
+        .replace(/\bvous devez\s+/i, "vous ")
+        .replace(/\bil faut\s+/i, "")
+        .replace(/\bmerci de\s+/i, "")
+        .replace(/\bveuillez\s+/i, "")
+        .replace(/\bobligé d'/i, "")
+        .replace(/\bobligé de\s+/i, "")
+        .trim();
+
+      const direct = extractDirectAction(normalized);
+      if (direct) return direct;
+
+      const shortPart = normalized
+        .split(/[,;:]/)
+        .map(part => part.trim())
+        .find(part => hasActionVerb(part) && part.length <= 90);
+
+      if (shortPart) return shortPart;
+
+      const words = normalized.split(/\s+/);
+      return words.length > 14 ? `${words.slice(0, 14).join(" ")}...` : normalized;
+    }
+
+    function extractDirectAction(value) {
+      const text = value
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[’']/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (/\b(vous\s+)?(renvoyer|licencier)\b/.test(text)) return "Vous êtes viré.";
+      if (/\b(annuler|resilier)\b.{0,40}\b(contrat|abonnement|commande|accord|collaboration)\b/.test(text)) return "J'annule le contrat.";
+      if (/\b(refuse|refuser|rejette|rejeter)\b/.test(text)) return "Je refuse.";
+      if (/\b(accepte|accepter|valide|confirme)\b/.test(text)) return "J'accepte.";
+      if (/\b(envoyer|transmettre)\b.{0,50}\b(documents?|justificatifs?|pieces?|dossier|formulaire)\b/.test(text)) return "Envoyez le document.";
+      if (/\b(payer|regler|reglement|règlement)\b/.test(text)) return "Il faut payer.";
+      if (/\b(signer)\b/.test(text)) return "Il faut signer.";
+      if (/\b(rembourser|remboursement)\b/.test(text)) return "Je veux être remboursé.";
+      if (/\b(repondre|confirmer)\b/.test(text) && /\b(rdv|rendez-vous|creneau|disponible)\b/.test(text)) return "Confirmez le rendez-vous.";
+      if (/\b(repondre|confirmer)\b/.test(text)) return "Répondez.";
+      return "";
+    }
+
+    function extractCoreDecision(text) {
+      const normalized = text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[’']/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (/(vous me voyez|je me vois|suis|sommes|obligation|contraint|contrainte).{0,90}\b(vous\s+)?(renvoyer|licencier|mettre fin a votre contrat|mettre fin a notre collaboration)\b/.test(normalized)) {
+        return "Vous êtes viré.";
+      }
+
+      if (/\b(vous\s+)?(renvoyer|licencier)\b/.test(normalized) && /\b(retard|horaire|faute|manquement|travail|poste|contrat|collaboration)\b/.test(normalized)) {
+        return "Vous êtes viré.";
+      }
+
+      if (/\b(annuler|resilier|mettre fin a)\b.{0,50}\b(contrat|abonnement|collaboration|commande|accord)\b/.test(normalized)) {
+        return "J'annule le contrat.";
+      }
+
+      if (/\b(refuse|refuser|decline|rejette|rejeter)\b.{0,70}\b(proposition|offre|demande|accord|contrat)\b/.test(normalized)) {
+        return "Je refuse la proposition.";
+      }
+
+      if (/\b(accepte|acceptons|valide|validons|confirme|confirmons)\b.{0,70}\b(proposition|offre|demande|accord|contrat|rendez-vous|rdv)\b/.test(normalized)) {
+        return "J'accepte.";
+      }
+
+      if (/\b(rembourser|remboursement)\b/.test(normalized)) {
+        return "Je veux être remboursé.";
+      }
+
+      if (/\b(demission|demissionne|quitte mon poste)\b/.test(normalized)) {
+        return "Je démissionne.";
+      }
+
+      return "";
+    }
+
+    function polishSimplification(value) {
+      let result = value
+        .replace(/\s+([,.!?])/g, "$1")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      result = result.charAt(0).toUpperCase() + result.slice(1);
+
+      if (result && !/[.!?]$/.test(result)) {
+        result += ".";
+      }
+
+      return result;
+    }
+
+    async function requestAiSimplification(text) {
+      if (window.location.protocol === "file:") return null;
+
+      try {
+        const response = await fetch("/api/simplify", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json"
+          },
+          body: JSON.stringify({ text, mode })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+          return {
+            error: data.error || "L'API IA ne répond pas."
+          };
+        }
+
+        if (!data.summary || !Array.isArray(data.actions)) {
+          return {
+            error: "La réponse IA est invalide."
+          };
+        }
+
+        return {
+          summary: data.summary,
+          actions: data.actions.slice(0, 3),
+          vibe: data.vibe || "",
+          score: Number(data.score || 94),
+          remaining: data.remaining,
+          freeLimit: data.freeLimit,
+          subscriptionPrice: data.subscriptionPrice
+        };
+      } catch {
+        return {
+          error: "Impossible de joindre l'API IA."
+        };
+      }
+    }
+
+    async function updateAiStatus() {
+      if (!aiStatus || window.location.protocol === "file:") return;
+
+      try {
+        const response = await fetch("/api/status");
+        const status = await response.json();
+
+        if (status.aiEnabled) {
+          aiStatus.classList.remove("local");
+          aiStatus.textContent = `Clé configurée · ${String(status.model).replace(/^gpt/i, "GPT")}`;
+        } else {
+          aiStatus.classList.add("local");
+          aiStatus.textContent = "mode local";
+        }
+
+        appStatus = {
+          ...appStatus,
+          freeLimit: status.freeLimit || appStatus.freeLimit,
+          remaining: status.remaining ?? appStatus.remaining,
+          maxTextLength: status.maxTextLength || appStatus.maxTextLength,
+          subscriptionPrice: status.subscriptionPrice || appStatus.subscriptionPrice
+        };
+        updateUsageText();
+      } catch {
+        aiStatus.classList.add("local");
+        aiStatus.textContent = "mode local";
+      }
+    }
+
+    function updateUsageText() {
+      if (usageInfo) {
+        const count = textArea.value.length;
+        usageInfo.textContent = `${appStatus.remaining}/${appStatus.freeLimit} essais IA restants · ${count}/${appStatus.maxTextLength} caractères`;
+      }
+
+      if (planPrice) {
+        planPrice.textContent = appStatus.subscriptionPrice;
+      }
+    }
+
+    function detectActions(text, analysis = analyzeText(text)) {
+      const actions = [];
+      const lower = analysis.lower;
+
+      if (lower.includes("justificatif") || lower.includes("document")) {
+        actions.push("Envoyer le justificatif ou le document demandé.");
+      }
+
+      if (lower.includes("rendez-vous") || lower.includes("rdv") || lower.includes("disponibilité")) {
+        actions.push("Confirmer si le rendez-vous proposé te convient.");
+      }
+
+      if (lower.includes("réponse") || lower.includes("retour")) {
+        actions.push("Répondre vite pour éviter que le dossier soit repoussé.");
+      }
+
+      if (lower.includes("payer") || lower.includes("paiement") || lower.includes("facture")) {
+        actions.push("Vérifier le montant et payer si tout est correct.");
+      }
+
+      if (lower.includes("signer") || lower.includes("signature") || lower.includes("contrat")) {
+        actions.push("Lire les points importants puis signer si tu es d'accord.");
+      }
+
+      if (lower.includes("annulé") || lower.includes("annulation") || lower.includes("reporté")) {
+        actions.push("Noter le changement et demander une nouvelle date si besoin.");
+      }
+
+      if (!actions.length) {
+        const question = analysis.hasQuestion ? "Répondre à la question principale." : "Repérer l'information principale.";
+        actions.push(question);
+        actions.push("Garder seulement : quoi, quand, ce qu'il faut faire.");
+      }
+
+      if (analysis.dates.length && actions.length < 3) {
+        actions.push(`Noter l'échéance ou le créneau : ${analysis.dates[0]}.`);
+      }
+
+      return actions.slice(0, 3);
+    }
+
+    function buildSummary(text) {
+      const analysis = analyzeText(text);
+
+      if (mode === "tiktok") {
+        return buildTiktokSummary(analysis);
+      }
+
+      if (mode === "pro") {
+        return buildProSummary(analysis);
+      }
+
+      return buildPlainSummary(analysis);
+    }
+
+    async function renderResult() {
+      const text = textArea.value.trim();
+
+      if (!text) {
+        output.className = "empty";
+        output.textContent = "Colle un texte avant de cliquer sur EnBref.";
+        score.textContent = "0";
+        return;
+      }
+
+      if (text.length > appStatus.maxTextLength) {
+        output.className = "output";
+        output.innerHTML = `
+          <div class="api-warning">Texte trop long pour la version gratuite : ${text.length}/${appStatus.maxTextLength} caractères. Passe à ${buildEnBrefPlusMarkup({ compact: true })} (${escapeHtml(appStatus.subscriptionPrice)}) ou raccourcis le texte.</div>
+        `;
+        return;
+      }
+
+      output.className = "empty";
+      output.textContent = "EnBref réfléchit...";
+
+      const aiResult = await requestAiSimplification(text);
+      const analysis = analyzeText(text);
+      const localSummary = mode === "tiktok"
+        ? buildTiktokSummary(analysis)
+        : mode === "pro"
+          ? buildProSummary(analysis)
+          : buildPlainSummary(analysis);
+      const summary = aiResult?.summary || localSummary;
+      if (aiStatus && aiResult?.summary) {
+        aiStatus.classList.remove("local");
+        aiStatus.textContent = "IA active";
+      }
+
+      if (aiResult?.remaining !== undefined) {
+        appStatus.remaining = aiResult.remaining;
+        appStatus.freeLimit = aiResult.freeLimit || appStatus.freeLimit;
+        appStatus.subscriptionPrice = aiResult.subscriptionPrice || appStatus.subscriptionPrice;
+        updateUsageText();
+      }
+
+      if (aiStatus && aiResult?.error) {
+        aiStatus.classList.add("local");
+        aiStatus.textContent = "IA indisponible";
+      }
+
+      lastResult = summary;
+
+      output.className = "output";
+      output.innerHTML = `
+        ${aiResult?.error ? `<div class="api-warning">${escapeHtml(aiResult.error)} Résultat local affiché en secours.</div>` : ""}
+        <p class="summary">${escapeHtml(summary)}</p>
+        <div class="copy-row">
+          <button class="ghost-btn" id="copyBtn" type="button">Copier</button>
+          <button class="ghost-btn" id="clearBtn" type="button">Reset</button>
+        </div>
+      `;
+
+      const readability = aiResult?.score || Math.max(72, Math.min(99, 108 - Math.round(text.length / 45)));
+      score.textContent = readability;
+
+      document.querySelector("#copyBtn").addEventListener("click", copyResult);
+      document.querySelector("#clearBtn").addEventListener("click", () => {
+        textArea.value = "";
+        output.className = "empty";
+        output.textContent = "Colle un nouveau texte pour recommencer.";
+        score.textContent = "0";
+      });
+    }
+
+    function copyResult() {
+      if (!lastResult) return;
+      navigator.clipboard.writeText(lastResult).then(() => {
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 1400);
+      });
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[character]));
+    }
+
+    chips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        chips.forEach(item => item.classList.remove("active"));
+        chip.classList.add("active");
+        mode = chip.dataset.mode;
+        if (textArea.value.trim()) renderResult();
+      });
+    });
+
+    simplifyBtn.addEventListener("click", renderResult);
+
+    textArea.addEventListener("input", updateUsageText);
+
+    textArea.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        renderResult();
+      }
+    });
+
+    updateAiStatus();
+    updateUsageText();
+    handleCheckoutReturn();
+  </script>
+</body>
+</html>
